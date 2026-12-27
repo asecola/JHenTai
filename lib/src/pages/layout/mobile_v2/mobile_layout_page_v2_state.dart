@@ -16,6 +16,7 @@ import '../../gallery/dashboard/dashboard_page.dart';
 import '../../gallery/dashboard/simple/simple_dashboard_page.dart';
 import '../../history/history_page.dart';
 import '../../history/history_page_logic.dart';
+import '../../plugin/plugin_home_page.dart';
 import '../../popular/popular_page.dart';
 import '../../popular/popular_page_logic.dart';
 import '../../ranklist/ranklist_page.dart';
@@ -110,6 +111,14 @@ class MobileLayoutPageV2State with DoubleTapToRefreshStateMixin {
         selectedIcon: const Icon(Icons.download),
         unselectedIcon: const Icon(Icons.download_outlined),
         page: () => const DownloadPage(),
+        shouldRender: false,
+      ),
+      TabBarIcon(
+        name: TabBarIconNameEnum.plugin,
+        routeName: Routes.pluginHome,
+        selectedIcon: const Icon(Icons.extension),
+        unselectedIcon: const Icon(Icons.extension_outlined),
+        page: () => PluginHomePage(showMenuButton: true),
         shouldRender: false,
       ),
       TabBarIcon(

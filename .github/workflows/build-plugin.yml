@@ -1,0 +1,85 @@
+name: Build Plugin Fork
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'feat/plugin-sites'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref_name }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.44.8
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: 'master'
+          cache: true
+      - name: Setup Android keystore
+        env:
+          ENCODED_KEYSTORE: ${{ secrets.ENCODED_KEYSTORE }}
+          KEY_PROPERTIES: ${{ secrets.KEY_PROPERTIES }}
+        run: |
+          if [ -n "$ENCODED_KEYSTORE" ]; then
+            echo "$ENCODED_KEYSTORE" | base64 -di > android/app/upload-keystore.jks
+            echo "$KEY_PROPERTIES" > android/key.properties
+          else
+            keytool -genkeypair -v -keystore android/app/upload-keystore.jks \
+              -alias upload -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass jhentai-plugin -keypass jhentai-plugin \
+              -dname "CN=JHenTai Plugin, OU=Personal, O=asecola, L=China, ST=China, C=CN"
+            cat > android/key.properties <<'EOF'
+          storeFile=upload-keystore.jks
+          storePassword=jhentai-plugin
+          keyAlias=upload
+          keyPassword=jhentai-plugin
+          EOF
+          fi
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter test test/plugin/
+      - run: flutter build apk -t lib/src/main.dart --split-per-abi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JHenTai-plugin-Android
+          path: build/app/outputs/apk/release/*.apk
+
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: 'master'
+          cache: true
+      - run: |
+          git config --global core.longpaths true
+          flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter build windows -t lib/src/main.dart
+      - name: Zip release
+        shell: pwsh
+        run: |
+          $DestDir = "build\windows\JHenTai-plugin"
+          New-Item -Path $DestDir -ItemType Directory
+          Copy-Item "build\windows\x64\runner\Release\*" -Recurse $DestDir
+          Copy-Item -Filter *.dll -Path windows\* -Destination $DestDir -Force
+          Compress-Archive $DestDir JHenTai-plugin-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JHenTai-plugin-Windows
+          path: JHenTai-plugin-windows.zip

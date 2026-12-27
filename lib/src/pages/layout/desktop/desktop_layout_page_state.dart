@@ -16,6 +16,7 @@ import '../../../model/tab_bar_icon.dart';
 import '../../favorite/favorite_page.dart';
 import '../../favorite/favorite_page_logic.dart';
 import '../../history/history_page_logic.dart';
+import '../../plugin/plugin_home_page.dart';
 import '../../popular/popular_page_logic.dart';
 import '../../ranklist/ranklist_page.dart';
 import '../../ranklist/ranklist_page_logic.dart';
@@ -106,6 +107,14 @@ class DesktopLayoutPageState with DoubleTapToRefreshStateMixin {
         selectedIcon: const Icon(Icons.download),
         unselectedIcon: const Icon(Icons.download_outlined),
         page: () => const DownloadPage(),
+        shouldRender: false,
+      ),
+      TabBarIcon(
+        name: TabBarIconNameEnum.plugin,
+        routeName: Routes.pluginHome,
+        selectedIcon: const Icon(Icons.extension),
+        unselectedIcon: const Icon(Icons.extension_outlined),
+        page: () => PluginHomePage(),
         shouldRender: false,
       ),
       TabBarIcon(

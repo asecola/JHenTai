@@ -10,6 +10,9 @@ enum TabBarIconNameEnum {
   history,
   download,
   setting,
+
+  /// Appended at the end to keep saved default-tab indices stable.
+  plugin,
 }
 
 class TabBarIcon {

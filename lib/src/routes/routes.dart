@@ -11,6 +11,9 @@ import 'package:jhentai/src/pages/history/history_page.dart';
 import 'package:jhentai/src/pages/home_page.dart';
 import 'package:jhentai/src/pages/layout/desktop/desktop_home_page.dart';
 import 'package:jhentai/src/pages/lock_page.dart';
+import 'package:jhentai/src/pages/plugin/plugin_comic_detail_page.dart';
+import 'package:jhentai/src/pages/plugin/plugin_comic_list_page.dart';
+import 'package:jhentai/src/pages/plugin/plugin_home_page.dart';
 import 'package:jhentai/src/pages/popular/popular_page.dart';
 import 'package:jhentai/src/pages/ranklist/ranklist_page.dart';
 import 'package:jhentai/src/pages/read/read_page.dart';
@@ -78,6 +81,8 @@ class Routes {
   static const String watched = "/watched";
   static const String history = "/history";
   static const String download = "/download";
+  static const String pluginHome = "/plugin_home";
+  static const String pluginComicList = "/plugin_comic_list";
   static const String setting = "/setting";
   static const String desktopSearch = "/desktop_search";
   static const String mobileV2Search = "/mobile_v2_search";
@@ -85,6 +90,7 @@ class Routes {
 
   /// right
   static const String details = "/details";
+  static const String pluginComicDetail = "/plugin_comic_detail";
   static const String comment = "/comment";
   static const String thumbnails = "/thumbnails";
   static const String webview = "/webview";
@@ -234,6 +240,18 @@ class Routes {
     EHPage(
       name: download,
       page: () => const DownloadPage(),
+      transition: defaultTransition,
+      side: Side.left,
+    ),
+    EHPage(
+      name: pluginHome,
+      page: () => PluginHomePage(),
+      transition: defaultTransition,
+      side: Side.left,
+    ),
+    EHPage(
+      name: pluginComicList,
+      page: () => PluginComicListPage(),
       transition: defaultTransition,
       side: Side.left,
     ),
@@ -438,6 +456,11 @@ class Routes {
       page: () => const LogPage().withEscOrFifthButton2BackRightRoute(),
       transition: defaultTransition,
       offAllBefore: false,
+    ),
+    EHPage(
+      name: pluginComicDetail,
+      page: () => PluginComicDetailPage().withEscOrFifthButton2BackRightRoute(),
+      transition: defaultTransition,
     ),
     EHPage(
       name: comment,

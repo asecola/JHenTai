@@ -18,6 +18,7 @@ import 'dart:io' as io;
 
 import 'dart:ui' as ui;
 
+import '../plugin/plugin_image_headers.dart';
 import '../service/gallery_download/download_path_resolver.dart';
 import '../service/gallery_download/gallery_download_service.dart';
 
@@ -205,12 +206,15 @@ class _EHImageState extends State<EHImage> {
   Widget buildNetworkImage(BuildContext context) {
     final String url = _replaceEXUrl(widget.galleryImage.url);
     final bool useGate = widget.animateOnlyWhenVisible && !widget.disableAnimation;
+    // Plugins (e.g. WebDAV) attach their own headers; null for every other url,
+    // so existing behaviour is unchanged.
+    final Map<String, String>? headers = PluginImageHeaders.headersFor(url);
 
     return ExtendedImage(
       image: ExtendedResizeImage.resizeIfNeeded(
         provider: useGate
-            ? _GateExtendedNetworkImageProvider(url, cache: true, printError: kDebugMode, gate: _gate)
-            : ExtendedNetworkImageProvider(url, cache: true, printError: kDebugMode),
+            ? _GateExtendedNetworkImageProvider(url, cache: true, printError: kDebugMode, gate: _gate, headers: headers)
+            : ExtendedNetworkImageProvider(url, cache: true, printError: kDebugMode, headers: headers),
         maxBytes: widget.maxBytes,
       ),
       fit: widget.fit,
@@ -529,7 +533,7 @@ class _GateExtendedFileImageProvider extends ExtendedFileImageProvider {
 }
 
 class _GateExtendedNetworkImageProvider extends network_image_io.ExtendedNetworkImageProvider {
-  _GateExtendedNetworkImageProvider(super.url, {super.cache, super.printError, required this.gate});
+  _GateExtendedNetworkImageProvider(super.url, {super.cache, super.printError, super.headers, required this.gate});
 
   final EHImageAnimationGate gate;
 
