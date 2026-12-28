@@ -456,7 +456,7 @@ class Pan115Plugin extends SitePlugin {
     Map<String, String> rawUrls = await mapInBatches(
       paths,
       concurrency: rawUrlConcurrency,
-      fetch: _rawUrl,
+      fetch: (String path) async => (await _rawUrl(path)) ?? '',
     );
     List<String> urls = [
       for (String path in paths)

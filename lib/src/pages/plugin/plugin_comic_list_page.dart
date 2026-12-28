@@ -12,6 +12,7 @@ import '../../utils/uuid_util.dart';
 import '../../widget/loading_state_indicator.dart';
 import '../layout/mobile_v2/notification/tap_menu_button_notification.dart';
 import 'plugin_comic_list_page_logic.dart';
+import 'plugin_comic_list_page_state.dart';
 
 /// Comic list of one site plugin: entry chips, search field and a cover
 /// grid, visually following the app's gallery list pages.
@@ -21,7 +22,7 @@ class PluginComicListPage extends StatelessWidget {
   final String tag = newUUID();
   final bool showMenuButton;
 
-  const PluginComicListPage({Key? key, this.showMenuButton = false}) : super(key: key);
+  PluginComicListPage({Key? key, this.showMenuButton = false}) : super(key: key);
 
   late final PluginComicListPageLogic logic = Get.put(PluginComicListPageLogic(), tag: tag);
 

@@ -9,6 +9,7 @@ import '../../utils/uuid_util.dart';
 import '../../widget/eh_image.dart';
 import '../../widget/loading_state_indicator.dart';
 import 'plugin_comic_detail_page_logic.dart';
+import 'plugin_comic_detail_page_state.dart';
 
 /// Detail page of a plugin comic: cover, meta info, tags and a thumbnail
 /// grid; tapping any image or the read button opens the host read page.
@@ -17,7 +18,7 @@ class PluginComicDetailPage extends StatelessWidget {
   /// stack at the same time, each with its own comic.
   final String tag = newUUID();
 
-  const PluginComicDetailPage({Key? key}) : super(key: key);
+  PluginComicDetailPage({Key? key}) : super(key: key);
 
   late final PluginComicDetailPageLogic logic = Get.put(PluginComicDetailPageLogic(), tag: tag);
 
