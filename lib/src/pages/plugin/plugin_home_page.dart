@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../config/ui_config.dart';
+import '../../plugin/plugin_library_service.dart';
 import '../../plugin/plugin_registry.dart';
 import '../../plugin/plugin_setting.dart';
 import '../../plugin/site_plugin.dart';
+import '../../routes/routes.dart';
 import '../layout/mobile_v2/notification/tap_menu_button_notification.dart';
 import 'plugin_home_page_logic.dart';
 
@@ -36,11 +38,54 @@ class PluginHomePage extends StatelessWidget {
           centerTitle: true,
         ),
         body: SafeArea(
-          child: ListView.separated(
+          child: ListView(
             padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.paddingOf(context).bottom),
-            itemCount: PluginRegistry.plugins.length,
-            itemBuilder: (_, index) => _buildPluginCard(context, PluginRegistry.plugins[index]),
-            separatorBuilder: (_, __) => const SizedBox(height: 12),
+            children: [
+              _buildLibraryEntry(context, Icons.favorite_outline, 'pluginFavorites', () => pluginLibrary.favorites.length, Routes.pluginFavorites),
+              const SizedBox(height: 12),
+              _buildLibraryEntry(context, Icons.history, 'pluginHistory', () => pluginLibrary.history.length, Routes.pluginHistory),
+              const SizedBox(height: 12),
+              for (SitePlugin plugin in PluginRegistry.plugins) ...[
+                _buildPluginCard(context, plugin),
+                const SizedBox(height: 12),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLibraryEntry(
+    BuildContext context,
+    IconData icon,
+    String labelKey,
+    int Function() countOf,
+    String route,
+  ) {
+    return GetBuilder<PluginLibraryService>(
+      builder: (_) => Card(
+        margin: EdgeInsets.zero,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => logic.handleTapLibrary(route),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: [
+                Icon(icon, size: 22, color: UIConfig.primaryColor(context)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    labelKey.tr,
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+                  ),
+                ),
+                Text('${countOf()}', style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.outline)),
+                const SizedBox(width: 4),
+                Icon(Icons.chevron_right, size: 20, color: Theme.of(context).colorScheme.outline),
+              ],
+            ),
           ),
         ),
       ),

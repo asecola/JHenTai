@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 
+import '../../plugin/plugin_library_service.dart';
 import '../../plugin/plugin_models.dart';
 import '../../plugin/site_plugin.dart';
 import '../../service/log.dart';
@@ -15,7 +16,23 @@ class PluginComicListPageLogic extends GetxController {
   final String entryId = 'pluginComicListEntryId';
   final String loadingStateId = 'pluginComicListLoadingStateId';
 
-  late final PluginComicListPageState state = PluginComicListPageState(plugin: Get.arguments);
+  late final PluginComicListPageState state = _buildState();
+
+  PluginComicListPageState _buildState() {
+    Object? args = Get.arguments;
+    if (args is PluginComicListPageArgument) {
+      PluginComicListPageState result = PluginComicListPageState(plugin: args.plugin);
+      if (args.customTag != null) {
+        result.customTag = args.customTag;
+      } else if (args.keyword != null) {
+        result.searchKeyword = args.keyword;
+        result.searchController.text = args.keyword!;
+        result.tagKeywordSearch = true;
+      }
+      return result;
+    }
+    return PluginComicListPageState(plugin: args as SitePlugin);
+  }
 
   @override
   void onInit() {
@@ -53,6 +70,8 @@ class PluginComicListPageLogic extends GetxController {
   Future<void> handleSelectEntry(PluginEntry entry) async {
     state.searchController.clear();
     state.searchKeyword = null;
+    state.customTag = null;
+    state.tagKeywordSearch = false;
     state.selectedEntry = entry;
     update([entryId]);
     await loadFirstPage();
@@ -63,7 +82,9 @@ class PluginComicListPageLogic extends GetxController {
     if (trimmed.isEmpty) {
       return;
     }
+    state.customTag = null;
     state.searchKeyword = trimmed;
+    state.tagKeywordSearch = false;
     update([entryId]);
     await loadFirstPage();
   }
@@ -71,6 +92,14 @@ class PluginComicListPageLogic extends GetxController {
   Future<void> handleClearSearch() async {
     state.searchController.clear();
     state.searchKeyword = null;
+    state.customTag = null;
+    state.tagKeywordSearch = false;
+    update([entryId]);
+    await loadFirstPage();
+  }
+
+  Future<void> handleClearCustomTag() async {
+    state.customTag = null;
     update([entryId]);
     await loadFirstPage();
   }
@@ -114,7 +143,15 @@ class PluginComicListPageLogic extends GetxController {
   Future<void> _loadPage(Future<PluginListResult> Function() fetch) async {
     try {
       PluginListResult result = await fetch();
-      state.comics.addAll(result.comics);
+      List<PluginComic> comics = result.comics;
+      if (state.customTag != null) {
+        String tag = state.customTag!;
+        comics = comics
+            .where((PluginComic comic) =>
+                pluginLibrary.hasCustomTag(state.plugin.id, comic.id, tag))
+            .toList();
+      }
+      state.comics.addAll(comics);
       state.nextPageUrl = result.nextPageUrl;
       state.loadingState = state.comics.isEmpty ? LoadingState.noData : LoadingState.success;
     } catch (e) {

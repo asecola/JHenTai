@@ -5,6 +5,7 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   battery_plus
   desktop_webview_window
+  flutter_inappwebview_windows
   local_auth_windows
   pasteboard
   permission_handler_windows

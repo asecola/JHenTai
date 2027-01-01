@@ -14,6 +14,8 @@ import 'package:jhentai/src/pages/lock_page.dart';
 import 'package:jhentai/src/pages/plugin/plugin_comic_detail_page.dart';
 import 'package:jhentai/src/pages/plugin/plugin_comic_list_page.dart';
 import 'package:jhentai/src/pages/plugin/plugin_home_page.dart';
+import 'package:jhentai/src/pages/plugin/plugin_library_list_page.dart';
+import 'package:jhentai/src/pages/plugin/plugin_library_list_page_state.dart';
 import 'package:jhentai/src/pages/popular/popular_page.dart';
 import 'package:jhentai/src/pages/ranklist/ranklist_page.dart';
 import 'package:jhentai/src/pages/read/read_page.dart';
@@ -82,6 +84,8 @@ class Routes {
   static const String history = "/history";
   static const String download = "/download";
   static const String pluginHome = "/plugin_home";
+  static const String pluginFavorites = "/plugin_favorites";
+  static const String pluginHistory = "/plugin_history";
   static const String pluginComicList = "/plugin_comic_list";
   static const String setting = "/setting";
   static const String desktopSearch = "/desktop_search";
@@ -246,6 +250,18 @@ class Routes {
     EHPage(
       name: pluginHome,
       page: () => PluginHomePage(),
+      transition: defaultTransition,
+      side: Side.left,
+    ),
+    EHPage(
+      name: pluginFavorites,
+      page: () => PluginLibraryListPage(mode: PluginLibraryListMode.favorites),
+      transition: defaultTransition,
+      side: Side.left,
+    ),
+    EHPage(
+      name: pluginHistory,
+      page: () => PluginLibraryListPage(mode: PluginLibraryListMode.history),
       transition: defaultTransition,
       side: Side.left,
     ),

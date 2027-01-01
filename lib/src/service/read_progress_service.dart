@@ -41,6 +41,10 @@ class ReadProgressService extends GetxController with JHLifeCircleBeanErrorCatch
     return progress;
   }
 
+  /// Latest known read index from the in-memory cache, if any. The read page
+  /// updates this synchronously before its DB write completes.
+  int? cachedReadProgress(String recordKey) => _progressCache[recordKey];
+
   /// Delete read progress for a gallery and notify listeners
   Future<void> deleteReadProgress(String recordKey) async {
     _progressCache.remove(recordKey);

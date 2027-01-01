@@ -111,6 +111,23 @@ class PluginComicDetail {
   }
 }
 
+/// A concrete source for downloading one image: either a local file path or
+/// a network url with the headers required to fetch it. Plugins override
+/// [SitePlugin.resolveDownloadSource] to refresh expiring direct links or
+/// attach credentials without ever putting them in the url.
+class PluginDownloadSource {
+  final String? url;
+  final String? path;
+  final Map<String, String> headers;
+
+  const PluginDownloadSource.url(String this.url, {this.headers = const {}})
+      : path = null;
+
+  const PluginDownloadSource.path(String this.path)
+      : url = null,
+        headers = const {};
+}
+
 class PluginListResult {
   final List<PluginComic> comics;
 

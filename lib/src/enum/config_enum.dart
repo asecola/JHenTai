@@ -25,6 +25,7 @@ enum ConfigEnum {
   archiveBotSetting('archiveBotSetting'),
   keyboardShortcutSetting('keyboardShortcutSetting'),
   pluginSetting('pluginSetting'),
+  pluginLibrary('pluginLibrary'),
   downloadSearchPageType('downloadSearchPageType'),
   windowFullScreen('windowFullScreen'),
   windowMaximize('windowMaximize'),

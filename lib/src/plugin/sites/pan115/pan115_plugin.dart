@@ -42,6 +42,10 @@ class Pan115Plugin extends SitePlugin {
   final Map<String, List<Pan115Obj>> _folderImages = {};
   final Map<String, String> _rawUrls = {};
 
+  /// Resolved direct link -> OpenList file path, used to refresh an expiring
+  /// link right before downloading an image.
+  final Map<String, String> _urlToPath = {};
+
   /// Session token; null forces a login. Kept in memory only - the persisted
   /// token field is an optional long-lived override, not a requirement.
   String? _token;
@@ -310,11 +314,13 @@ class Pan115Plugin extends SitePlugin {
     return images;
   }
 
-  /// 115 CDN direct link of one file, cached.
-  Future<String?> _rawUrl(String path) async {
-    String? cached = _rawUrls[path];
-    if (cached != null) {
-      return cached;
+  /// 115 CDN direct link of one file, cached unless [refresh] is requested.
+  Future<String?> _rawUrl(String path, {bool refresh = false}) async {
+    if (!refresh) {
+      String? cached = _rawUrls[path];
+      if (cached != null) {
+        return cached;
+      }
     }
     try {
       Pan115Envelope envelope = await _authenticatedPost('/api/fs/get', {
@@ -323,6 +329,7 @@ class Pan115Plugin extends SitePlugin {
       String? url = Pan115Parser.parseRawUrl(envelope);
       if (url != null) {
         _rawUrls[path] = url;
+        _urlToPath[url] = path;
       }
       return url;
     } catch (e) {
@@ -468,11 +475,34 @@ class Pan115Plugin extends SitePlugin {
     return PluginComicDetail(comic: comic, imageUrls: urls);
   }
 
+  /// Direct links expire quickly; resolve a fresh one just before download.
+  /// No OpenList token is attached to the CDN url.
+  @override
+  Future<PluginDownloadSource> resolveDownloadSource(PluginImage image) async {
+    String? url = image.url;
+    if (url == null) {
+      return super.resolveDownloadSource(image);
+    }
+    String? path = _urlToPath[url];
+    if (path == null) {
+      return PluginDownloadSource.url(url);
+    }
+    String? fresh = await _rawUrl(path, refresh: true);
+    if (fresh == null || fresh.isEmpty) {
+      throw PluginSiteException(
+        message: 'pluginPan115LoadFailed'.tr,
+        retryable: true,
+      );
+    }
+    return PluginDownloadSource.url(fresh);
+  }
+
   @override
   Future<void> onRefresh() async {
     _rootPages.clear();
     _folderImages.clear();
     _rawUrls.clear();
+    _urlToPath.clear();
   }
 
   /// Server/username/password/token/root-path editor on the plugin home card.
@@ -570,6 +600,7 @@ class Pan115Plugin extends SitePlugin {
     _rootPages.clear();
     _folderImages.clear();
     _rawUrls.clear();
+    _urlToPath.clear();
   }
 }
 

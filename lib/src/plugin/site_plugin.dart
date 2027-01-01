@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'plugin_image_headers.dart';
 import 'plugin_models.dart';
 
 /// Contract implemented by every site plugin.
@@ -79,4 +80,18 @@ abstract class SitePlugin {
 
   /// Open the plugin's settings editor (e.g. the WebDAV server dialog).
   Future<void> editSettings(BuildContext context) async {}
+
+  /// Resolve the actual source to download [image] from. The default uses the
+  /// per-plugin header registry (WebDAV's Authorization) for network images;
+  /// plugins with expiring direct links (115) override this to refresh them.
+  Future<PluginDownloadSource> resolveDownloadSource(PluginImage image) async {
+    if (image.path != null) {
+      return PluginDownloadSource.path(image.path!);
+    }
+    String url = image.url!;
+    return PluginDownloadSource.url(
+      url,
+      headers: PluginImageHeaders.headersFor(url) ?? const {},
+    );
+  }
 }

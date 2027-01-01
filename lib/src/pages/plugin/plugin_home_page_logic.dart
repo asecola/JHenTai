@@ -24,6 +24,8 @@ class PluginHomePageLogic extends GetxController {
     update([bodyId]);
   }
 
+  void handleTapLibrary(String route) => toRoute(route);
+
   void handleTapPlugin(SitePlugin plugin) {
     if (!pluginSetting.isEnabled(plugin.id)) {
       toast('pluginDisabledHint'.tr);

@@ -124,6 +124,36 @@ class PluginHttp with JHLifeCircleBeanErrorCatch implements JHLifeCircleBean {
     }
   }
 
+  /// Download an image as raw bytes with caller-supplied headers (e.g.
+  /// WebDAV Authorization). URLs are logged without user info or query so
+  /// signed direct links and credentials never appear in log files.
+  Future<List<int>> getBytes(String url, {Map<String, String> headers = const {}}) async {
+    try {
+      Response response = await _dio.get(
+        url,
+        options: Options(responseType: ResponseType.bytes, headers: headers),
+      );
+      return List<int>.from(response.data as List<int>);
+    } on DioException catch (e) {
+      log.error('PluginHttp getBytes failed: ${_safeUrl(url)} (${e.response?.statusCode})');
+      throw PluginSiteException(
+        message: _describeDioException(e),
+        retryable: e.type == DioExceptionType.connectionTimeout || e.type == DioExceptionType.receiveTimeout,
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  /// Scheme + host + path only: no user info, no query parameters.
+  static String _safeUrl(String url) {
+    try {
+      Uri uri = Uri.parse(url);
+      return '${uri.scheme}://${uri.host}${uri.hasPort ? ':${uri.port}' : ''}${uri.path}';
+    } catch (_) {
+      return '<invalid url>';
+    }
+  }
+
   String _describeDioException(DioException e) {
     switch (e.type) {
       case DioExceptionType.connectionTimeout:

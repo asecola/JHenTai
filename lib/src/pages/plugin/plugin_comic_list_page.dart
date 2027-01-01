@@ -103,6 +103,17 @@ class PluginComicListPage extends StatelessWidget {
                 ),
               ),
             ),
+            if (state.customTag != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: InputChip(
+                    label: Text('${'pluginTagFilter'.tr}: ${state.customTag}'),
+                    onDeleted: logic.handleClearCustomTag,
+                  ),
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
               child: Wrap(
@@ -143,6 +154,12 @@ class PluginComicListPage extends StatelessWidget {
                 noDataTapCallback: logic.loadFirstPage,
               );
               String? hint = state.plugin.emptyListHint?.tr;
+              if (state.errorMsg == null && state.tagKeywordSearch && state.plugin.id != 'sshs') {
+                hint = 'pluginTagSearchLocalHint'.tr;
+              }
+              if (state.errorMsg == null && state.customTag != null) {
+                hint = '${'pluginTagFilter'.tr}: ${state.customTag}';
+              }
               if (state.errorMsg == null && hint == null) {
                 return indicator;
               }
